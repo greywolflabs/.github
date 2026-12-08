@@ -4,19 +4,31 @@
 
 # GreyWolf Labs
 
-**Open-source tools for teams that run GitHub Actions across many repositories.**
+**Self-hosted, open-source tools for software teams: a forge with AI agents built in, and GitHub Actions kept in line across every repository.**
 
-[Website](https://actionsmanager.io) &nbsp;·&nbsp; [Documentation](https://actionsmanager.io) &nbsp;·&nbsp; [Demo video](https://youtu.be/8TrgE9YDGXA) &nbsp;·&nbsp; [Marketplace](https://github.com/marketplace/actions/am-build-vars)
+[Anorak](https://anorak.sh) &nbsp;·&nbsp; [ActionsManager](https://actionsmanager.io) &nbsp;·&nbsp; [am-build-vars](https://github.com/marketplace/actions/am-build-vars)
 
 </div>
 
 ---
 
-The same CI workflow gets copied into every repository, and the copies drift apart: one pins an old action, another skips a step, a third was hand-edited during an incident. We build tools that keep **one definition of each workflow**, deliver it everywhere it belongs, and still let each repository build the way it needs to.
-
 ## Projects
 
 <table>
+<tr>
+<td colspan="2" valign="top">
+
+### [Anorak](https://github.com/greywolflabs/Anorak)
+
+A self-hosted forge for your code, reviews, issues and pipelines, with AI agents that plan and write code alongside your team, on machines you choose. One server, one place to look.
+
+[![Release](https://img.shields.io/github/v/release/greywolflabs/Anorak?include_prereleases&sort=semver&label=release)](https://github.com/greywolflabs/Anorak/releases)
+[![License](https://img.shields.io/github/license/greywolflabs/Anorak)](https://github.com/greywolflabs/Anorak/blob/main/LICENSE)
+
+**[Website](https://anorak.sh)** · **[Docs](https://docs.anorak.sh)** · **[Install](#install-anorak)**
+
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -28,7 +40,7 @@ A self-hosted control plane for GitHub Actions. Keep one definition per workflow
 [![License](https://img.shields.io/github/license/greywolflabs/actions-manager)](https://github.com/greywolflabs/actions-manager/blob/main/LICENSE)
 [![ghcr.io](https://img.shields.io/badge/ghcr.io-actions--manager-2496ED?logo=docker&logoColor=white)](https://github.com/greywolflabs/actions-manager/pkgs/container/actions-manager)
 
-**[Docs](https://actionsmanager.io)** · **[Quick start](#run-actionsmanager)** · **[Walkthrough](https://actionsmanager.io/getting-started/first-workflow-walkthrough)**
+**[Docs](https://actionsmanager.io)** · **[Quick start](#run-actionsmanager)** · **[Demo video](https://youtu.be/8TrgE9YDGXA)**
 
 </td>
 <td width="50%" valign="top">
@@ -47,6 +59,34 @@ A composite GitHub Action that reads per-repository settings from a committed `a
 </tr>
 </table>
 
+## Anorak
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/greywolflabs/Anorak/main/branding/logos/svg/wordmark-purple-gloss.svg" alt="Anorak" width="300">
+</p>
+
+<p align="center">
+  <img src="https://anorak.sh/home.png" alt="Anorak's Home: tasks that need you, ready to review and running, with the agent inbox" width="820">
+</p>
+
+- **Code, review, issues and projects.** Git over HTTP and SSH, pull requests with reviews and protected branches, issues and project boards. Built on [Gitea](https://github.com/go-gitea/gitea), so the parts you know just work.
+- **AI agents.** Start a task from a repository in a sentence. In Plan mode an agent reads the code and proposes a plan; in Work mode it does the work on a branch, and you review it before it becomes a pull request. Agents run Claude Code or Codex on hosts you choose, signed in with your own account.
+- **Pipelines.** Every repository has pipelines with nothing to set up. Build one on a canvas with agent, approval and tool steps, try the draft, and promote it; every promote is a version you can restore.
+- **Drive, packages and wiki.** Shared documents agents can read, a package registry for the common formats, and a wiki per repository.
+- **On your phone.** Install it from the browser as an app on Android or iPhone.
+
+### Install Anorak
+
+One script on one Linux machine: Debian 13 or Ubuntu 24.04 / 26.04, `amd64` or `arm64`, with systemd. Everything runs as your own account.
+
+```bash
+wget -qO- https://anorak.sh/install | sudo bash
+```
+
+See [Install and upgrade](https://docs.anorak.sh/install-and-upgrade/) for options, upgrades, backups and restores.
+
+> Anorak is in **beta**. Releases are marked as pre-releases until 1.0.
+
 ## ActionsManager
 
 <p align="center">
@@ -56,6 +96,8 @@ A composite GitHub Action that reads per-repository settings from a committed `a
 <p align="center">
   <img src="https://raw.githubusercontent.com/greywolflabs/actions-manager/main/docs/assets/readme/pr-campaign.gif" alt="Editing a workflow, then opening pull requests to three repositories in one PR campaign" width="820">
 </p>
+
+The same CI workflow gets copied into every repository, and the copies drift apart: one pins an old action, another skips a step, a third was hand-edited during an incident. ActionsManager keeps **one definition of each workflow**, delivers it everywhere it belongs, and still lets each repository build the way it needs to.
 
 - **Projects** group repositories with the files you manage for them: workflows, custom files and CODEOWNERS.
 - **PR campaigns** deliver a change to every repository and branch in a project as pull requests. Review, merge, close or roll them back from one place.
@@ -107,34 +149,3 @@ steps:
 
 A repository that needs something different commits an `am-build-vars.yml` overriding only that key:
 
-```yaml
-# am-build-vars.yml
-node_version: "24"
-```
-
-- **The key is the variable name.** `node_version` becomes `$node_version` and `${{ env.node_version }}`, with no prefix and nothing to declare.
-- **Shares values across workflows.** Publish a value a run computed, such as an image tag, and read it back in a different workflow file later.
-- **Small and auditable.** Three short Python files, no package dependencies, and no network calls unless sharing is on.
-- **Works standalone.** No dependency on ActionsManager. Runs on Linux and macOS runners.
-
-## How they fit together
-
-| File | Owned by | Same in every repo? |
-|---|---|---|
-| `.github/workflows/build.yml` | the fleet, delivered by ActionsManager | **Yes.** Drift detection keeps it that way. |
-| `am-build-vars.yml` | each repository's own team | No. This is where per-repo variation lives. |
-
-ActionsManager ships am-build-vars in its default Managed Actions catalog, so it's ready in the GUI workflow editor.
-
-## Get involved
-
-- **Questions and ideas:** [Discussions](https://github.com/greywolflabs/actions-manager/discussions)
-- **Bugs and feature requests:** [ActionsManager issues](https://github.com/greywolflabs/actions-manager/issues) · [am-build-vars issues](https://github.com/greywolflabs/am-build-vars/issues)
-- **Contributing:** fork [greywolflabs/actions-manager](https://github.com/greywolflabs/actions-manager) and open your pull request against the `staging` branch. See [CONTRIBUTING.md](https://github.com/greywolflabs/actions-manager/blob/main/CONTRIBUTING.md).
-- **Security:** please don't open public issues for vulnerabilities. Follow the private reporting route in [SECURITY.md](https://github.com/greywolflabs/actions-manager/blob/main/SECURITY.md).
-
----
-
-<div align="center">
-<sub>ActionsManager is licensed under <a href="https://github.com/greywolflabs/actions-manager/blob/main/LICENSE">Apache 2.0</a> · am-build-vars under <a href="https://github.com/greywolflabs/am-build-vars/blob/main/LICENSE">MIT</a> · © 2025–2026 GreyWolf Labs</sub>
-</div>
