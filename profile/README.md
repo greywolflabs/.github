@@ -148,4 +148,35 @@ steps:
 ```
 
 A repository that needs something different commits an `am-build-vars.yml` overriding only that key:
+```yaml
+# am-build-vars.yml
+node_version: "24"
+```
+
+- **The key is the variable name.** `node_version` becomes `$node_version` and `${{ env.node_version }}`, with no prefix and nothing to declare.
+- **Shares values across workflows.** Publish a value a run computed, such as an image tag, and read it back in a different workflow file later.
+- **Small and auditable.** Three short Python files, no package dependencies, and no network calls unless sharing is on.
+- **Works standalone.** No dependency on ActionsManager. Runs on Linux and macOS runners.
+
+### With ActionsManager
+
+| File | Owned by | Same in every repo? |
+|---|---|---|
+| `.github/workflows/build.yml` | the fleet, delivered by ActionsManager | **Yes.** Drift detection keeps it that way. |
+| `am-build-vars.yml` | each repository's own team | No. This is where per-repo variation lives. |
+
+ActionsManager ships am-build-vars in its default Managed Actions catalog, so it's ready in the GUI workflow editor.
+
+## Get involved
+
+- **Questions and ideas:** [ActionsManager discussions](https://github.com/greywolflabs/actions-manager/discussions)
+- **Bugs and feature requests:** [Anorak issues](https://github.com/greywolflabs/Anorak/issues) · [ActionsManager issues](https://github.com/greywolflabs/actions-manager/issues) · [am-build-vars issues](https://github.com/greywolflabs/am-build-vars/issues)
+- **Contributing:** each project's CONTRIBUTING.md has the steps: [Anorak](https://github.com/greywolflabs/Anorak/blob/main/CONTRIBUTING.md) (pull requests against `main`, after accepting the [CLA](https://github.com/greywolflabs/Anorak/blob/main/CLA.md)) · [ActionsManager](https://github.com/greywolflabs/actions-manager/blob/main/CONTRIBUTING.md) (fork and open your pull request against `staging`).
+- **Security:** please don't open public issues for vulnerabilities. Email [security@greywolflabs.dev](mailto:security@greywolflabs.dev) for Anorak, or follow the private reporting route in ActionsManager's [SECURITY.md](https://github.com/greywolflabs/actions-manager/blob/main/SECURITY.md).
+
+---
+
+<div align="center">
+<sub>Anorak is licensed under <a href="https://github.com/greywolflabs/Anorak/blob/main/LICENSE">MIT</a> · ActionsManager under <a href="https://github.com/greywolflabs/actions-manager/blob/main/LICENSE">Apache 2.0</a> · am-build-vars under <a href="https://github.com/greywolflabs/am-build-vars/blob/main/LICENSE">MIT</a> · © 2025–2026 GreyWolf Labs</sub>
+</div>
 
